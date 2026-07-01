@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:grocery_app/firebase_options.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:grocery_app/inner_screens/on_sale_screen.dart';
 import 'package:grocery_app/providers/dark_theme_provider.dart';
@@ -57,20 +57,9 @@ class _MyAppState extends State<MyApp> {
     super.initState();
   }
 
-  final Future<FirebaseApp> _firebaseInitialization = kIsWeb
-      ? Firebase.initializeApp(
-          options: const FirebaseOptions(
-            apiKey: "AIzaSyDqyjpgbJ4XBuzYM7Q7RPToReZEChM2UmM",
-            authDomain: "grocery-app-d518c.firebaseapp.com",
-            databaseURL:
-                "https://grocery-app-d518c-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "grocery-app-d518c",
-            storageBucket: "grocery-app-d518c.firebasestorage.app",
-            messagingSenderId: "329442364241",
-            appId: "1:329442364241:web:bc1a610eb6f8c73098e170",
-          ),
-        )
-      : Firebase.initializeApp();
+  final Future<FirebaseApp> _firebaseInitialization = Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
@@ -85,12 +74,13 @@ class _MyAppState extends State<MyApp> {
               )),
             );
           } else if (snapshot.hasError) {
-            const MaterialApp(
+            return MaterialApp(
               debugShowCheckedModeBanner: false,
               home: Scaffold(
-                  body: Center(
-                child: Text('An error occured'),
-              )),
+                body: Center(
+                  child: Text('Firebase error: ${snapshot.error}'),
+                ),
+              ),
             );
           }
           return MultiProvider(
